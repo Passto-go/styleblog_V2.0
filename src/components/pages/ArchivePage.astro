@@ -23,8 +23,12 @@ for (const p of posts) {
 ---
 <Base lang={lang} title={t('archive.title')} description={t('archive.intro')}>
   <section class="page">
-    <h1 class="page-title">{t('archive.title')}</h1>
-    <p class="lead">{t('archive.count', { n: posts.length })}</p>
+    <header class="page-head">
+      <span class="page-eyebrow">ARCHIVE &middot; 归档</span>
+      <h1 class="page-title">{t('archive.title')}</h1>
+      <p class="lead">{t('archive.count', { n: posts.length })}</p>
+      <span class="page-rule" aria-hidden="true"></span>
+    </header>
 
     {posts.length === 0 ? (
       <p class="empty">{t('archive.empty')}</p>
@@ -32,7 +36,7 @@ for (const p of posts) {
       <div class="archive">
         {groups.map((g) => (
           <div class="archive-group">
-            <h2 class="archive-month">{g.label}</h2>
+            <h2 class="archive-month"><span class="archive-dot" aria-hidden="true"></span>{g.label}</h2>
             <ul class="archive-list">
               {g.posts.map((p) => (
                 <li>

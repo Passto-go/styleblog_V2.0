@@ -31,6 +31,7 @@ export const ui = {
     'home.readMore': '阅读最新文章',
     'home.latest': '最新随笔',
     'home.empty': '还没有文章。',
+    'home.viewAll': '查看全部随笔',
 
     'widget.quote': '今日寄语',
     'widget.countdown': '倒计时',
@@ -181,6 +182,7 @@ export const ui = {
     'home.readMore': 'Read the latest',
     'home.latest': 'Latest posts',
     'home.empty': 'No posts yet.',
+    'home.viewAll': 'View all posts',
 
     'widget.quote': "Today's Note",
     'widget.countdown': 'Countdown',

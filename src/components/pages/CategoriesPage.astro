@@ -9,16 +9,21 @@ const categories = await getCategories(lang);
 ---
 <Base lang={lang} title={t('categories.title')} description={t('categories.intro')}>
   <section class="page">
-    <h1 class="page-title">{t('categories.title')}</h1>
-    <p class="lead">{t('categories.intro')}</p>
+    <header class="page-head">
+      <span class="page-eyebrow">CATEGORIES &middot; 分类</span>
+      <h1 class="page-title">{t('categories.title')}</h1>
+      <p class="lead">{t('categories.intro')}</p>
+      <span class="page-rule" aria-hidden="true"></span>
+    </header>
 
     {categories.length === 0 ? (
       <p class="empty">{t('categories.empty')}</p>
     ) : (
-      <ul class="cat-list">
-        {categories.map((c) => (
+      <ul class="cat-grid">
+        {categories.map((c, i) => (
           <li>
             <a href={localizePath(`/categories/${c.slug}/`, lang)}>
+              <span class="cat-order">{String(i + 1).padStart(2, '0')}</span>
               <span class="cat-name">{c.name || t('archive.uncategorized')}</span>
               <span class="cat-count">{t('categories.count', { n: c.count })}</span>
             </a>

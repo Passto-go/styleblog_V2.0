@@ -2084,3 +2084,98 @@ body { line-height: 1.82; }
   .post-card-cover { width: 84px; height: 64px; }
   .post-card::before { flex-basis: 22px; width: 22px; font-size: 13px; }
 }
+
+/* ============================================================
+   V6 改造 · 首页限量 + 通用页面信息层级
+   沿用 V3 藏青+黄铜配色，只作用于前台；后台工作台不受影响。
+   ============================================================ */
+
+/* ---- 首页：查看全部随笔入口 ---- */
+.view-all {
+  display: inline-flex; align-items: center; gap: 10px;
+  margin-top: 22px; padding: 4px 0;
+  font-size: 14.5px; font-weight: 600; color: var(--accent);
+  text-decoration: none; border-bottom: 1px solid var(--accent);
+  transition: color .15s, border-color .15s;
+}
+.view-all span { transition: transform .18s; }
+.view-all:hover { color: var(--brass); border-color: var(--brass); }
+.view-all:hover span { transform: translateX(4px); }
+
+/* ---- 通用页头：eyebrow + 装饰线，与首页栏目头同语言 ---- */
+.page-head { margin: 0 0 30px; }
+.page-eyebrow {
+  display: inline-block; font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--brass); margin: 0 0 10px;
+}
+.page-head .page-title {
+  border-left: 4px solid var(--accent); padding-left: 16px;
+  font-size: 32px; line-height: 1.3; margin: 0 0 10px;
+}
+.page-head .lead { margin: 0 0 14px; }
+.page-rule {
+  display: block; height: 2px;
+  background: linear-gradient(90deg, var(--accent) 0 64px, var(--border) 64px 100%);
+}
+
+/* ---- 关于页：小标题加序号 ---- */
+.prose-heading {
+  display: flex; align-items: baseline; gap: 14px;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+}
+.prose-num {
+  flex: none; font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px; font-weight: 700; color: var(--brass);
+}
+
+/* ---- 归档页：月份时间轴 ---- */
+.archive-group { position: relative; padding-left: 22px; border-left: 2px solid var(--border); margin-left: 6px; }
+.archive-dot {
+  position: absolute; left: -7px; top: 8px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg);
+}
+.archive-month { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.archive-list li { border-bottom-style: solid; }
+
+/* ---- 分类页：卡片网格 ---- */
+.cat-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px;
+}
+.cat-grid li { min-width: 0; }
+.cat-grid a {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 20px; min-height: 132px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-top: 3px solid var(--accent); border-radius: var(--radius);
+  box-shadow: var(--shadow); text-decoration: none; color: inherit;
+  transition: transform .18s, box-shadow .18s, border-color .18s;
+}
+.cat-grid a:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--accent); }
+.cat-order {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 13px; font-weight: 700; color: var(--brass);
+}
+.cat-grid .cat-name { font-size: 19px; font-weight: 700; color: var(--text-strong); }
+.cat-grid .cat-count { font-size: 13px; color: var(--muted); margin-top: auto; }
+
+/* ---- 分类详情页：文章卡片补齐网格 ---- */
+.page .grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px;
+}
+.page .grid > * { min-width: 0; }
+@media (max-width: 640px) {
+  .page .grid { grid-template-columns: 1fr; }
+  .cat-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- 文章页：标题区 eyebrow + 上下篇导航装饰 ---- */
+.post-eyebrow {
+  display: inline-block; font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--brass); margin: 0 0 10px;
+}
+.post-nav-item { border-top: 3px solid var(--accent); }
+.post-nav-item.next { border-top-color: var(--brass); }

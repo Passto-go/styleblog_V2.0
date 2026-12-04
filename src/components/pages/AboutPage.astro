@@ -58,10 +58,16 @@ const blocks = bodyText
 ---
 <Base lang={lang} title={t('about.title')} description={lead}>
   <section class="page">
-    <h1 class="page-title">{t('about.title')}</h1>
-    <p class="lead">{lead}</p>
+    <header class="page-head">
+      <span class="page-eyebrow">ABOUT &middot; 关于</span>
+      <h1 class="page-title">{t('about.title')}</h1>
+      <p class="lead">{lead}</p>
+      <span class="page-rule" aria-hidden="true"></span>
+    </header>
     <div class="prose">
-      {blocks.map((b) => (b.tag === 'h2' ? <h2 set:html={inline(b.text)} /> : <p set:html={inline(b.text)} />))}
+      {blocks.map((b, i) => (b.tag === 'h2'
+        ? <h2 class="prose-heading"><span class="prose-num">{String(i + 1).padStart(2, '0')}</span><span set:html={inline(b.text)} /></h2>
+        : <p set:html={inline(b.text)} />))}
     </div>
   </section>
 </Base>

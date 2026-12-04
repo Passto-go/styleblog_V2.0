@@ -17,8 +17,12 @@ const catMap = toCategoryMap(categories);
     <p class="crumbs">
       <a href={localizePath('/categories/', lang)}>{t('categories.title')}</a> / {name}
     </p>
-    <h1 class="page-title">{name}</h1>
-    <p class="lead">{t('categories.count', { n: posts.length })}</p>
+    <header class="page-head">
+      <span class="page-eyebrow">CATEGORY &middot; 分类</span>
+      <h1 class="page-title">{name}</h1>
+      <p class="lead">{t('categories.count', { n: posts.length })}</p>
+      <span class="page-rule" aria-hidden="true"></span>
+    </header>
 
     {posts.length === 0 ? (
       <p class="empty">{t('home.empty')}</p>

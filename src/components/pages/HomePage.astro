@@ -5,7 +5,7 @@ import ProfileCard from '../ProfileCard.astro';
 import TodayQuote from '../TodayQuote.astro';
 import Countdown from '../Countdown.astro';
 import { getPosts, getCategories, toCategoryMap, getAvatar } from '../../lib/posts.js';
-import { useTranslations } from '../../i18n/ui.js';
+import { useTranslations, localizePath } from '../../i18n/ui.js';
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
@@ -19,6 +19,9 @@ const [posts, cats, avatar] = await Promise.all([
   getAvatar(),
 ]);
 const catMap = toCategoryMap(cats);
+// 首页只展示最近 3 篇；头像卡「文章数」仍用全量 posts.length，两者互不影响。
+const HOME_POST_LIMIT = 3;
+const displayPosts = posts.slice(0, HOME_POST_LIMIT);
 ---
 <Base lang={lang} title={t('home.hero.title')} description={t('site.tagline')}>
   <div class="home">
@@ -35,12 +38,19 @@ const catMap = toCategoryMap(cats);
         </div>
         <span class="section-rule" aria-hidden="true"></span>
       </header>
-      {posts.length === 0 ? (
+      {displayPosts.length === 0 ? (
         <p class="empty">{t('home.empty')}</p>
       ) : (
-        <div class="post-list">
-          {posts.map((p) => <PostCard post={p} lang={lang} categories={catMap} />)}
-        </div>
+        <>
+          <div class="post-list">
+            {displayPosts.map((p) => <PostCard post={p} lang={lang} categories={catMap} />)}
+          </div>
+          {posts.length > HOME_POST_LIMIT && (
+            <a class="view-all" href={localizePath('/archive/', lang)}>
+              {t('home.viewAll')} <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </>
       )}
     </section>
   </div>
