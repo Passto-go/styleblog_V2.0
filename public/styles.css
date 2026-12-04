@@ -1,44 +1,51 @@
 :root {
-  --bg: #ffffff;
-  --bg-soft: #f6f8fa;
-  --surface: #ffffff;
-  --surface-2: #f6f8fa;
-  --text: #1f2328;
-  --text-strong: #14171c;
-  --muted: #656d76;
-  --border: #d0d7de;
-  --accent: #0969da;
-  --accent-soft: #ddf4ff;
-  --code-bg: #f6f8fa;
-  --shadow: 0 1px 2px rgba(27,31,36,.06), 0 1px 0 rgba(27,31,36,.04);
-  --shadow-hover: 0 3px 10px rgba(27,31,36,.08), 0 8px 24px rgba(27,31,36,.08);
+  /* 沉稳书房风：暖灰纸底 + 墨蓝正文 + 藏青主色 + 黄铜点缀 */
+  --bg: #f4f2ed;
+  --bg-soft: #ece8df;
+  --surface: #fffefa;
+  --surface-2: #f3f0e9;
+  --text: #30363c;
+  --text-strong: #1a222c;
+  --muted: #7a8189;
+  --border: #ddd8cc;
+  --accent: #24425f;
+  --accent-soft: #e7edf3;
+  --brass: #a07d40;
+  --brass-soft: #f4ecdc;
+  --code-bg: #eeece5;
+  --shadow: 0 1px 2px rgba(28,38,50,.05), 0 1px 0 rgba(28,38,50,.03);
+  --shadow-hover: 0 6px 18px rgba(28,38,50,.12), 0 12px 30px rgba(28,38,50,.08);
   --radius: 10px;
-  --wrap: 1080px;
-  --header-bg: rgba(255,255,255,.82);
+  --wrap: 1100px;
+  --header-bg: rgba(244,242,237,.92);
   /* 顶栏导航文字 / 图标（跟随主题，深色下保持可读对比度） */
-  --nav-text: #4a5160;
-  --icon-text: #6b7280;
+  --nav-text: #414b55;
+  --icon-text: #6d767f;
   /* 细线色（后台媒体选择器分隔线/边框，比 --border 更淡，避免大块面板显重） */
-  --line: #e6e9ee;
+  --line: #e7e2d8;
+  /* 标题用衬线，正文仍用系统无衬线，保证长文可读 */
+  --font-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
 }
 [data-theme="dark"] {
-  --bg: #0d1117;
-  --bg-soft: #010409;
-  --surface: #161b22;
-  --surface-2: #161b22;
-  --text: #e6edf3;
-  --text-strong: #f0f6fc;
-  --muted: #7d8590;
-  --border: #30363d;
-  --accent: #2f81f7;
-  --accent-soft: #121d2f;
-  --code-bg: #161b22;
+  --bg: #161b22;
+  --bg-soft: #10151b;
+  --surface: #1e252e;
+  --surface-2: #262e38;
+  --text: #d9dee4;
+  --text-strong: #f2f4f7;
+  --muted: #98a1ab;
+  --border: #333c47;
+  --accent: #8fb6dc;
+  --accent-soft: #21313f;
+  --brass: #c9a463;
+  --brass-soft: #322a1c;
+  --code-bg: #262e38;
   --shadow: 0 1px 2px rgba(0,0,0,.4);
-  --shadow-hover: 0 3px 10px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.5);
-  --header-bg: rgba(13,17,23,.8);
-  --nav-text: #c9d1d9;
-  --icon-text: #9aa4b2;
-  --line: #2a3038;
+  --shadow-hover: 0 6px 18px rgba(0,0,0,.5), 0 12px 30px rgba(0,0,0,.45);
+  --header-bg: rgba(22,27,34,.92);
+  --nav-text: #c7d0da;
+  --icon-text: #a4aeb8;
+  --line: #2b343e;
 }
 * { box-sizing: border-box; }
 /* [hidden] 必须能压过组件里的 display 声明，否则「隐藏」元素仍占位显示 */
@@ -140,9 +147,9 @@ a { color: inherit; }
 .profile-avatar {
   position: relative;
   width: 88px; height: 88px; border-radius: 50%; margin: 0 auto 14px; overflow: hidden;
-  background: linear-gradient(135deg, var(--accent), #54aeff);
+  background: linear-gradient(135deg, var(--accent), #c98a5e);
   display: flex; align-items: center; justify-content: center;
-  font-size: 34px; font-weight: 800; color: #fff; box-shadow: 0 6px 18px rgba(9,105,218,.28);
+  font-size: 34px; font-weight: 800; color: #fff; box-shadow: 0 6px 18px rgba(163,84,43,.24);
 }
 .profile-avatar .avatar-fallback { line-height: 1; }
 .profile-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -170,7 +177,7 @@ a { color: inherit; }
 /* 社交图标显示各自品牌色（按图标类型着色）；深色下 GitHub 黑改用浅色 */
 .profile-socials a.social-github svg { color: #181717; }
 .profile-socials a.social-x svg { color: #000000; }
-.profile-socials a.social-email svg { color: #0969da; }
+.profile-socials a.social-email svg { color: var(--accent); }
 .profile-socials a.social-rss svg { color: #f26522; }
 .profile-socials a.social-wechat svg { color: #07c160; }
 .profile-socials a.social-tiktok svg { color: #ff0050; }
@@ -211,7 +218,7 @@ a { color: inherit; }
 .post-item:first-child { padding-top: 6px; }
 .post-thumb {
   width: 132px; height: 88px; border-radius: 10px; object-fit: cover; flex: none;
-  background: linear-gradient(135deg, #c7d6ff, #e9eefb);
+  background: linear-gradient(135deg, #e8d9c4, #f2eadb);
 }
 .post-main { min-width: 0; flex: 1; }
 .post-meta { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; margin-bottom: 6px; }
@@ -1807,4 +1814,273 @@ a { color: inherit; }
   .wb-avatar-hist-arrow,
   .wb-avatar-hist-thumb { transition: none !important; }
   .wb-avatar-zoom { animation: none !important; }
+}
+
+/* ============================================================
+   L1 排版增强 · 温暖杂志感
+   放末尾覆盖，避免改动上方散落规则造成回归；只作用于前台阅读元素，
+   后台工作台（.wb-*）不受影响。
+   ============================================================ */
+/* 正文行高更松，长文阅读呼吸感 */
+body { line-height: 1.82; }
+/* 标题衬线化，建立杂志气质；字重略降避免宋体过黑 */
+.page-title,
+.section-title,
+.post-title,
+.post-head .post-title,
+.prose h2, .prose h3,
+.content h2, .content h3,
+.archive-month {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+/* 字阶拉开：页面大标题更沉稳 */
+.page-title { font-size: 34px; line-height: 1.3; }
+.section-title { font-size: 25px; }
+.prose h2 { font-size: 22px; }
+/* 正文段落间距放松 */
+.prose p { margin: 1.25em 0; }
+.content > p { margin: 0 0 20px; }
+.content h2 { margin: 38px 0 18px; }
+.content h3 { margin: 30px 0 14px; }
+/* 文章卡片标题衬线下略收紧行高，摘要与标题间距拉开 */
+.post-card .post-title { line-height: 1.4; margin-bottom: 8px; }
+.post-card .post-excerpt { line-height: 1.75; }
+
+/* ============================================================
+   L2 布局增强 · 首页信息架构
+   ============================================================ */
+/* 文章列表：卡片之间留出呼吸间距（原先紧贴堆叠） */
+.post-list { gap: 16px; }
+/* 名片瘦身：缩小头像与内边距，弱化辅助信息的视觉权重 */
+.profile-card { padding: 20px; }
+.profile-avatar {
+  width: 76px; height: 76px; margin-bottom: 12px; font-size: 30px;
+  box-shadow: 0 5px 14px rgba(163,84,43,.2);
+}
+.profile-name { font-size: 18px; }
+.profile-tagline { margin-bottom: 14px; }
+.profile-socials { margin-top: 14px; gap: 16px; }
+/* 小组件标题字距收敛，读起来更像栏目标签而非全大写标签 */
+.widget-title { letter-spacing: .6px; }
+
+/* 移动端（≤920px，与首页单栏断点一致）：重排信息层级 */
+@media (max-width: 920px) {
+  /* 拆开侧栏，让子元素直接参与 .home 的 flex 排序 */
+  .home { display: flex; flex-direction: column; gap: 18px; }
+  .sidebar { display: contents; }
+  /* 名片在最上、文章其次、寄语与倒计时沉到文章之后 */
+  .sidebar > .profile-card { order: 0; }
+  .content { order: 1; width: 100%; }
+  .sidebar > .widget { order: 2; width: 100%; }
+  /* 名片横向紧凑：头像与文字并排，统计/社交横向铺开，降低首屏高度 */
+  .profile-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "avatar name"
+      "avatar tagline"
+      "stats socials";
+    column-gap: 18px; row-gap: 2px;
+    text-align: left; align-items: center;
+  }
+  .profile-avatar { grid-area: avatar; width: 72px; height: 72px; margin: 0; font-size: 28px; }
+  .profile-name { grid-area: name; margin: 0; font-size: 19px; }
+  .profile-tagline { grid-area: tagline; margin: 0; font-size: 13px; }
+  .profile-stats {
+    grid-area: stats; margin-top: 12px; padding: 0; border: 0;
+    display: flex; gap: 24px; justify-content: flex-start;
+  }
+  .profile-stat { flex-direction: row; gap: 6px; align-items: baseline; }
+  .profile-stat .num { font-size: 16px; }
+  .profile-socials { grid-area: socials; justify-content: flex-start; margin: 12px 0 0; gap: 16px; }
+  /* 沉底的两个组件收紧内边距，减少纵向占地 */
+  .sidebar > .widget { padding: 16px 18px; }
+}
+
+/* ============================================================
+   V3 重构 · 沉稳书房风（中年男性取向 / 拒绝寡淡）
+   放最末尾覆盖，只作用于前台；.wb-* 后台工作台不受影响。
+   ============================================================ */
+
+/* ---- 顶栏：顶部双色细线，强化版式骨架 ---- */
+.site-header { position: sticky; }
+.site-header::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--accent) 0 62%, var(--brass) 62% 100%);
+}
+.main-nav a { font-weight: 600; letter-spacing: .01em; }
+.main-nav a[aria-current="page"] { color: var(--accent); }
+.main-nav a[aria-current="page"]::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -6px; height: 2px; background: var(--accent);
+}
+
+/* ---- 首页骨架：两栏顶部严格对齐 ---- */
+.home { align-items: start; grid-template-columns: 296px minmax(0, 1fr); }
+/* 首页左栏取消 sticky：它比右栏短，sticky 只会让顶部下移 5px 且与右栏错位 */
+.home .sidebar { position: static; top: auto; }
+/* 两列首元素共用同一基线：抵消各元素默认上边距。
+   旧规则 `.content h2 { margin: 38px 0 18px }` 会命中 section-title，
+   必须在这里用 `.home .content .section-title` 更高优先级清掉。 */
+.home .sidebar > :first-child,
+.home .content > :first-child,
+.home .content .section-title { margin-top: 0; }
+.home > .content { margin-top: 0; }
+.section-head { margin: 0 0 20px; }
+/* 主标题与 eyebrow 同行，eyebrow 垂直居中靠右；标题顶即栏顶，与左卡顶部对齐 */
+.section-heading-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  margin-bottom: 13px;
+}
+.section-eyebrow {
+  flex: none; font-family: Georgia, "Times New Roman", serif;
+  font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+  color: var(--brass); white-space: nowrap;
+}
+.section-title {
+  font-size: 30px; line-height: 1.2; margin: 0;
+  border-left: 4px solid var(--accent); padding-left: 14px;
+}
+.section-rule {
+  display: block; height: 2px;
+  background: linear-gradient(90deg, var(--accent) 0 64px, var(--border) 64px 100%);
+}
+
+/* ---- 资料卡：头像描金边 + 身份标签 + 社交方块底 ---- */
+.profile-card {
+  padding: 24px 20px 20px;
+  border-top: 3px solid var(--accent);
+}
+.profile-avatar {
+  width: 84px; height: 84px; margin-bottom: 12px; border-radius: 50%;
+  border: 3px solid var(--surface);
+  box-shadow: 0 0 0 1px var(--brass), 0 8px 20px rgba(20,35,50,.18);
+  background: linear-gradient(135deg, var(--accent), #3a5c7c);
+}
+.profile-name { font-family: var(--font-serif); font-size: 22px; font-weight: 700; letter-spacing: .04em; }
+.profile-role {
+  display: block; width: fit-content; margin: 0 auto 12px; padding: 3px 0;
+  font-size: 11px; letter-spacing: .1em; color: var(--brass);
+  border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+}
+.profile-tagline { font-size: 13px; margin-bottom: 14px; }
+.profile-socials { gap: 10px; margin-top: 14px; }
+.profile-socials a {
+  width: 34px; height: 34px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface-2); border: 1px solid var(--border);
+  transition: border-color .15s, background .15s, transform .15s;
+}
+.profile-socials a:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-2px); }
+
+/* ---- 小组件：栏目标题竖线 + 倒计时仪表盘 ---- */
+.widget {
+  padding: 16px 18px;
+  border-top: 2px solid var(--brass);
+}
+.widget-title {
+  font-size: 13px; font-weight: 700; letter-spacing: .04em; color: var(--text-strong);
+  padding-left: 9px; border-left: 3px solid var(--accent);
+}
+.widget-title svg { color: var(--accent); }
+.widget-quote { font-family: var(--font-serif); font-size: 16px; line-height: 1.75; }
+.quote-src { font-size: 12px; }
+.countdown-grid { gap: 8px; }
+.cd-cell {
+  background: #1f3347; border-radius: 8px; padding: 10px 4px;
+  border: 1px solid rgba(255,255,255,.06);
+}
+.cd-num { color: #f5f2e9; font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; }
+.cd-lbl { color: rgba(245,242,233,.72); font-size: 11px; letter-spacing: .06em; }
+
+/* ---- 文章列表：序号 + 分类描边 + 衬线标题 ---- */
+.post-list { gap: 0; counter-reset: entry; }
+.post-card {
+  position: relative; align-items: flex-start; gap: 18px;
+  padding: 22px 18px 22px 14px; border-radius: 8px;
+  border: 1px solid var(--border); border-bottom-width: 1px;
+  margin-bottom: 12px;
+}
+.post-card:last-child { margin-bottom: 0; }
+.post-card::before {
+  counter-increment: entry; content: counter(entry, decimal-leading-zero);
+  flex: 0 0 34px; width: 34px; padding-top: 6px;
+  font-family: Georgia, "Times New Roman", serif; font-size: 17px; font-weight: 700;
+  color: var(--brass); text-align: center;
+  border-right: 1px solid var(--border); align-self: stretch;
+}
+.post-card:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); }
+.post-card-cover { width: 132px; height: 92px; border-radius: 6px; }
+.post-card-main { padding-top: 2px; }
+.post-card .post-meta { gap: 12px; margin-bottom: 9px; }
+.post-card .cat-tag {
+  background: transparent; color: var(--accent);
+  border: 1px solid var(--accent); border-radius: 4px;
+  padding: 2px 9px; font-size: 12px; letter-spacing: .02em;
+}
+.post-card .post-meta time { font-variant-numeric: tabular-nums; font-size: 12.5px; }
+.post-card .post-title { font-size: 21px; line-height: 1.4; margin-bottom: 8px; }
+.post-card .post-title a { letter-spacing: .01em; }
+.post-card .post-excerpt { font-size: 13.5px; line-height: 1.7; }
+
+/* ---- 通用页标题：eyebrow 感 ---- */
+.page-title { border-left: 4px solid var(--accent); padding-left: 16px; }
+
+/* ---- 文章页：标题区加纪年线 ---- */
+.post-head-inner { border-top: 3px solid var(--accent); padding-top: 18px; }
+.post-head .post-title { font-size: clamp(28px, 4vw, 40px); }
+.post-main { border-top: 3px solid var(--accent); }
+.post-lead { font-size: 17px; border-left-color: var(--brass); }
+
+/* ---- 页脚：顶部装饰线 ---- */
+.site-footer { border-top: 3px solid var(--accent); }
+
+/* ---- 深色主题微调：仪表盘数字块略提亮 ---- */
+[data-theme="dark"] .cd-cell { background: #0d141c; border-color: #2b3947; }
+
+/* ---- 移动端（≤920px）：单栏，序号列保留但收窄 ---- */
+@media (max-width: 920px) {
+  .home { display: flex; flex-direction: column; gap: 18px; }
+  .sidebar { display: contents; }
+  .sidebar > .profile-card { order: 0; }
+  .content { order: 1; width: 100%; }
+  .sidebar > .widget { order: 2; width: 100%; }
+  .section-title { font-size: 27px; }
+  .profile-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "avatar name"
+      "avatar role"
+      "avatar tagline"
+      "stats socials";
+    column-gap: 18px; row-gap: 1px;
+    text-align: left; align-items: center;
+    padding: 18px 20px;
+  }
+  .profile-avatar { grid-area: avatar; width: 68px; height: 68px; margin: 0; }
+  .profile-name { grid-area: name; margin: 0; font-size: 20px; }
+  .profile-role { grid-area: role; margin: 0; }
+  .profile-tagline { grid-area: tagline; margin: 0; font-size: 12.5px; }
+  .profile-stats {
+    grid-area: stats; margin-top: 12px; padding: 0; border: 0;
+    display: flex; gap: 24px; justify-content: flex-start;
+  }
+  .profile-stat { flex-direction: row; gap: 6px; align-items: baseline; }
+  .profile-stat .num { font-size: 15px; }
+  .profile-socials { grid-area: socials; justify-content: flex-start; margin: 12px 0 0; }
+  .profile-socials a { width: 32px; height: 32px; }
+}
+@media (max-width: 600px) {
+  /* 窄屏隐藏栏目标签，避免与标题抢行；标题保持与左卡对齐的视觉重量 */
+  .section-heading-row .section-eyebrow { display: none; }
+  .post-card::before { flex-basis: 26px; width: 26px; font-size: 14px; padding-top: 4px; }
+  .post-card { gap: 12px; padding: 16px 12px; }
+  .post-card-cover { width: 104px; height: 78px; }
+  .post-card .post-title { font-size: 18px; }
+}
+@media (max-width: 400px) {
+  .post-card-cover { width: 84px; height: 64px; }
+  .post-card::before { flex-basis: 22px; width: 22px; font-size: 13px; }
 }

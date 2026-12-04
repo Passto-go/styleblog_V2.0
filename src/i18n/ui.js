@@ -42,6 +42,7 @@ export const ui = {
     'profile.categories': '分类',
     'profile.comments': '评论',
     'profile.visits': '访问',
+    'profile.role': '写作者 · 长期主义',
 
     'about.title': '关于',
     'about.lead': '你好，我是老一贯。',
@@ -191,6 +192,7 @@ export const ui = {
     'profile.categories': 'Cats',
     'profile.comments': 'Comments',
     'profile.visits': 'Views',
+    'profile.role': 'Writer · Long-termism',
 
     'about.title': 'About',
     'about.lead': 'Hello, I’m Lao Yiguan.',

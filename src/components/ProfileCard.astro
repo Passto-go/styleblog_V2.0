@@ -26,6 +26,7 @@ const avatarSrc = avatar !== null ? avatar : await getAvatar();
     {avatarSrc && <img src={avatarSrc} alt={authorName} onerror="this.remove()" />}
   </div>
   <h3 class="profile-name">{authorName}</h3>
+  <span class="profile-role">{t('profile.role')}</span>
   <p class="profile-tagline">{tagline}</p>
   <div class="profile-stats">
     {stats.map((s) => (

@@ -28,7 +28,13 @@ const catMap = toCategoryMap(cats);
       <Countdown lang={lang} />
     </aside>
     <section class="content">
-      <h2 class="section-title">{t('home.latest')}</h2>
+      <header class="section-head">
+        <div class="section-heading-row">
+          <h2 class="section-title">{t('home.latest')}</h2>
+          <span class="section-eyebrow">JOURNAL &middot; 随笔</span>
+        </div>
+        <span class="section-rule" aria-hidden="true"></span>
+      </header>
       {posts.length === 0 ? (
         <p class="empty">{t('home.empty')}</p>
       ) : (
