@@ -19,7 +19,7 @@ const yearLabel = site.startYear ? `${site.startYear}–${year}` : `${year}`;
       <p>Hosted by <a href={site.hostedBy.url} target="_blank" rel="noopener">{site.hostedBy.name}</a></p>
       <p>
         <a href={localizePath('/copyright', lang)}>{t('footer.license')}</a>
-        <span class="footer-sep"> · </span>
+        <span class="footer-sep"> | </span>
         <a href={localizePath('/privacy', lang)}>{t('footer.privacy')}</a>
       </p>
     </div>

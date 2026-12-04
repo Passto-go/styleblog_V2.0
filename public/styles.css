@@ -1823,7 +1823,7 @@ a { color: inherit; }
    ============================================================ */
 /* 正文行高更松，长文阅读呼吸感 */
 body { line-height: 1.82; }
-/* 标题衬线化，建立杂志气质；字重略降避免宋体过黑 */
+/* 标题回归系统无衬线体（重构前字体），保留字重与字距层次 */
 .page-title,
 .section-title,
 .post-title,
@@ -1831,7 +1831,6 @@ body { line-height: 1.82; }
 .prose h2, .prose h3,
 .content h2, .content h3,
 .archive-month {
-  font-family: var(--font-serif);
   font-weight: 700;
   letter-spacing: .01em;
 }
@@ -1958,7 +1957,7 @@ body { line-height: 1.82; }
   box-shadow: 0 0 0 1px var(--brass), 0 8px 20px rgba(20,35,50,.18);
   background: linear-gradient(135deg, var(--accent), #3a5c7c);
 }
-.profile-name { font-family: var(--font-serif); font-size: 22px; font-weight: 700; letter-spacing: .04em; }
+.profile-name { font-size: 22px; font-weight: 700; letter-spacing: .04em; }
 .profile-role {
   display: block; width: fit-content; margin: 0 auto 12px; padding: 3px 0;
   font-size: 11px; letter-spacing: .1em; color: var(--brass);
@@ -1984,15 +1983,15 @@ body { line-height: 1.82; }
   padding-left: 9px; border-left: 3px solid var(--accent);
 }
 .widget-title svg { color: var(--accent); }
-.widget-quote { font-family: var(--font-serif); font-size: 16px; line-height: 1.75; }
+.widget-quote { font-size: 16px; line-height: 1.75; }
 .quote-src { font-size: 12px; }
 .countdown-grid { gap: 8px; }
 .cd-cell {
-  background: #1f3347; border-radius: 8px; padding: 10px 4px;
-  border: 1px solid rgba(255,255,255,.06);
+  background: var(--accent-soft); border-radius: 8px; padding: 10px 4px;
+  border: 1px solid var(--border);
 }
-.cd-num { color: #f5f2e9; font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; }
-.cd-lbl { color: rgba(245,242,233,.72); font-size: 11px; letter-spacing: .06em; }
+.cd-num { color: var(--accent); font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; }
+.cd-lbl { color: var(--muted); font-size: 11px; letter-spacing: .06em; }
 
 /* ---- 文章列表：序号 + 分类描边 + 衬线标题 ---- */
 .post-list { gap: 0; counter-reset: entry; }
@@ -2037,7 +2036,7 @@ body { line-height: 1.82; }
 .site-footer { border-top: 3px solid var(--accent); }
 
 /* ---- 深色主题微调：仪表盘数字块略提亮 ---- */
-[data-theme="dark"] .cd-cell { background: #0d141c; border-color: #2b3947; }
+[data-theme="dark"] .cd-cell { background: var(--accent-soft); border-color: var(--border); }
 
 /* ---- 移动端（≤920px）：单栏，序号列保留但收窄 ---- */
 @media (max-width: 920px) {

@@ -162,7 +162,7 @@ const missingNotice = (() => {
           )}
         </aside>
       )}
-      {(unlocked || listVisible) && post.excerpt && <p class="post-lead">{post.excerpt}</p>}
+      {/* 摘要不在文章页展示（仍用于 meta description 与列表卡片） */}
       {/* 加密文章未解锁：不渲染正文，仅展示密码框（正文/附件/评论均不进 DOM） */}
       {unlocked ? (
         <div class="content" data-post={postBaseSlug} set:html={html} />
