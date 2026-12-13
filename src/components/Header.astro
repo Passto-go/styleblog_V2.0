@@ -1,66 +1,50 @@
 ---
 import Icon from './Icon.astro';
 import { useTranslations, localizePath, switchLangPath, languages } from '../i18n/ui.js';
-import { site } from '../data/site.js';
+import { site, pickI18n } from '../data/site.js';
 
 const { lang, langHrefs } = Astro.props;
 const t = useTranslations(lang);
 const L = (p) => localizePath(p, lang);
 const currentPath = Astro.url.pathname;
+const siteName = pickI18n(site.name, lang);
+const brandEn = lang === 'en' ? 'The Way, One Thread' : 'The Way, One Thread';
 
 const nav = [
-  { href: L('/'), label: t('nav.home'), icon: 'home' },
-  { href: L('/categories/'), label: t('nav.categories'), icon: 'categories' },
-  { href: L('/about/'), label: t('nav.about'), icon: 'about' },
-  { href: L('/archive/'), label: t('nav.archive'), icon: 'archive' },
+  { href: L('/'), label: t('nav.home'), key: 'home' },
+  { href: L('/categories/'), label: t('nav.categories'), key: 'categories' },
+  { href: L('/about/'), label: t('nav.about'), key: 'about' },
+  { href: L('/archive/'), label: t('nav.archive'), key: 'archive' },
 ];
 
 // 切换选项始终排除当前语言：zh 页显示 EN，en 页显示 中文
 const langList = Object.entries(languages).filter(([code]) => code !== lang);
+const isActive = (key) => {
+  if (key === 'home') return currentPath === '/' || currentPath === '/en/';
+  return currentPath.includes('/' + key);
+};
 ---
-<header class="site-header">
-  <div class="wrap header-inner">
-    <nav class="main-nav" aria-label="Primary">
+<header class="site-header masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href={L('/')} aria-label={siteName}>
+      <span class="brand-cn">{siteName}</span>
+      <span class="brand-en">{brandEn}</span>
+    </a>
+
+    <nav class="mast-nav" aria-label="Primary">
       {nav.map((item) => (
-        <a href={item.href} class="nav-link">
-          <Icon name={item.icon} size={16} class="nav-ico" />
-          <span>{item.label}</span>
-        </a>
+        <a href={item.href} class:list={['mast-link', isActive(item.key) && 'active']}>{item.label}</a>
       ))}
-      <div class="lang-menu" role="group" aria-label="Language">
+      <div class="mast-lang-menu" role="group" aria-label="Language">
         {langList.map(([code, info]) => (
-          <a
-            class="lang-link"
-            href={langHrefs?.[code] || switchLangPath(currentPath, code)}
-            hreflang={info.htmlLang}
-          ><Icon name="globe" size={14} class="nav-ico" /><span>{info.switchLabel}</span></a>
+          <a class="mast-lang" href={langHrefs?.[code] || switchLangPath(currentPath, code)} hreflang={info.htmlLang}>{info.switchLabel}</a>
         ))}
       </div>
+      <span class="mast-tools">
+        <a href={L('/rss.xml')} title={t('icon.rss')} aria-label={t('icon.rss')}><Icon name="rss" size={15} /></a>
+        <a href={L('/search/')} title={t('icon.search')} aria-label={t('icon.search')}><Icon name="search" size={15} /></a>
+        <a class="login-link" href={site.loginPath} title={t('nav.login')} aria-label={t('nav.login')}><Icon name="login" size={15} /></a>
+      </span>
     </nav>
-
-    <div class="header-actions">
-      <div class="header-icons">
-        <a href={L('/rss.xml')} title={t('icon.rss')} aria-label={t('icon.rss')}><Icon name="rss" /></a>
-        <a href="/sitemap-index.xml" title={t('icon.sitemap')} aria-label={t('icon.sitemap')}><Icon name="sitemap" /></a>
-        <a href={L('/search/')} title={t('icon.search')} aria-label={t('icon.search')}><Icon name="search" /></a>
-      </div>
-      <button class="theme-toggle" id="theme-toggle" type="button" title={t('icon.theme')} aria-label={t('icon.theme')}>
-        <Icon name="sun" class="i-sun" />
-        <Icon name="moon" class="i-moon" />
-      </button>
-      <a class="login-link" href={site.loginPath} title={t('nav.login')} aria-label={t('nav.login')}><Icon name="login" /></a>
-    </div>
   </div>
 </header>
-
-<script>
-  // 主题切换：点击在 light/dark 间切换并记忆；再次切回 auto 由刷新时按时间决定
-  function toggleTheme() {
-    var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-    var next = cur === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    try { localStorage.setItem('theme', next); } catch (e) {}
-  }
-  var btn = document.getElementById('theme-toggle');
-  if (btn) btn.addEventListener('click', toggleTheme);
-</script>

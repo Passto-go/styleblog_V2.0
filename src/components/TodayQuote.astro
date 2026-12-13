@@ -3,9 +3,12 @@ import Icon from './Icon.astro';
 import { useTranslations } from '../i18n/ui.js';
 import { getDailyQuote } from '../lib/quotes.js';
 
-const { lang = 'zh' } = Astro.props;
+const { lang = 'zh', staticOnly = false } = Astro.props;
 const t = useTranslations(lang);
-const q = await getDailyQuote(lang);
+// 首页信息带用静态寄语，避免外呼一言接口拖慢首屏；文章页侧栏仍走每日轮换。
+const q = staticOnly
+  ? (await import('../lib/quotes.js')).getStaticQuote(lang)
+  : await getDailyQuote(lang);
 ---
 <section class="widget">
   <h4 class="widget-title"><Icon name="quote" size={15} /> {t('widget.quote')}</h4>

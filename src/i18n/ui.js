@@ -39,6 +39,21 @@ export const ui = {
     'widget.countdownTz': '北京时间（UTC+8）',
     'widget.countdownSince': '自 {label} 已过去',
 
+    // 当前日期组件 + 三格天数（首页深色信息区）
+    'today.holiday': '{name} · 第 {index} 天 / 共 {total} 天',
+    'cells.holidayTo': '距{name}',
+    'cells.holidayName': '{name}假期',
+    'cells.todayWord': '今天',
+    'cells.ongoingWord': '进行中',
+    'cells.todaySub': '今天开始',
+    'cells.ongoingSub': '第 {index} 天 / 共 {total} 天',
+    'cells.sinceSub': '已过天数',
+    'cells.countdownSub': '还有',
+    'cells.yearlySub': '每年重复',
+    'cells.total': '共 {n} 天',
+    'cells.totalEn': '{n} days',
+    'cells.dayUnit': '天',
+
     'profile.posts': '文章',
     'profile.categories': '分类',
     'profile.comments': '评论',
@@ -144,7 +159,7 @@ export const ui = {
     'article.showingZh': '当前展示的是中文原文。',
     'article.showingEn': '当前展示的是英文版。',
 
-    'footer.copyright': 'Copyright © {year} 老一贯',
+    'footer.copyright': '© {year} 老一贯',
     'footer.license': '许可声明',
     'footer.privacy': '隐私说明',
     // {link} 是隐私说明链接的占位符，由 ConsentBanner.astro 替换为 <a>，
@@ -155,7 +170,7 @@ export const ui = {
     'consent.reject': '拒绝',
     'footer.powered': 'Powered by Astro',
     'footer.hosted': 'Hosted by Cloudflare',
-    'footer.clock': '北京时间 · UTC+8',
+    'footer.clock': 'UTC+8',
 
     '404.title': '页面不存在',
     '404.desc': '你访问的页面可能已被移除或从未存在。',
@@ -189,6 +204,21 @@ export const ui = {
     'widget.countdownTo': 'To {label}',
     'widget.countdownTz': 'Beijing time (UTC+8)',
     'widget.countdownSince': 'Since {label}',
+
+    // Current-date panel + three day cells (dark home header)
+    'today.holiday': '{name} · Day {index} of {total}',
+    'cells.holidayTo': 'To {name}',
+    'cells.holidayName': '{name} holiday',
+    'cells.todayWord': 'Today',
+    'cells.ongoingWord': 'Ongoing',
+    'cells.todaySub': 'Starts today',
+    'cells.ongoingSub': 'Day {index} of {total}',
+    'cells.sinceSub': 'Days since',
+    'cells.countdownSub': 'Days to go',
+    'cells.yearlySub': 'Every year',
+    'cells.total': '{n} days total',
+    'cells.totalEn': '{n} days',
+    'cells.dayUnit': 'd',
 
     'profile.posts': 'Posts',
     'profile.categories': 'Cats',
@@ -295,7 +325,7 @@ export const ui = {
     'article.showingZh': 'You are reading the Chinese original.',
     'article.showingEn': 'You are reading the English version.',
 
-    'footer.copyright': 'Copyright © {year} Lao Yiguan',
+    'footer.copyright': '© {year} Lao Yiguan',
     'footer.license': 'Terms of Use',
     'footer.privacy': 'Privacy Policy',
     // {link} 占位符，同样落在句内：See our <a>Privacy Policy</a>.
@@ -305,7 +335,7 @@ export const ui = {
     'consent.reject': 'Decline',
     'footer.powered': 'Powered by Astro',
     'footer.hosted': 'Hosted by Cloudflare',
-    'footer.clock': 'Beijing time · UTC+8',
+    'footer.clock': 'UTC+8',
 
     '404.title': 'Page not found',
     '404.desc': 'The page you requested may have been removed or never existed.',

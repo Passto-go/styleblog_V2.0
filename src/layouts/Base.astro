@@ -46,20 +46,9 @@ const ogImage = image
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
-      // 昼夜自动主题：优先用用户手动选择；否则按本地时间（19:00–07:00 为夜间）
-      (function () {
-        try {
-          var saved = localStorage.getItem('theme');
-          var theme = saved;
-          if (theme !== 'light' && theme !== 'dark') {
-            var h = new Date().getHours();
-            theme = (h >= 19 || h < 7) ? 'dark' : 'light';
-          }
-          document.documentElement.setAttribute('data-theme', theme);
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
-      })();
+      // 纸张编辑部设计：固定浅色纸底，不提供夜间模式。
+      document.documentElement.setAttribute('data-theme', 'light');
+      try { localStorage.removeItem('theme'); } catch (e) {}
     </script>
     <title>{pageTitle}</title>
     <meta name="description" content={desc} />
@@ -93,11 +82,11 @@ const ogImage = image
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <link rel="manifest" href="/site.webmanifest">
-    <meta name="theme-color" content="#f4f2ed">
+    <meta name="theme-color" content="#f7f5ef">
 
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body class={bodyClass}>
+  <body class:list={['paper-redesign', bodyClass]}>
     <Header lang={lang} langHrefs={langHrefs} />
     <main class="container">
       <slot />

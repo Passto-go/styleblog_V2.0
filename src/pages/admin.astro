@@ -270,12 +270,35 @@ Astro.response.headers.set('Cache-Control', 'no-store');
       <section id="mod-misc" class="wb-module" hidden>
         <div class="wb-grid-misc">
           <div class="wb-misc-col">
-            <div class="wb-card" id="cd-card">
-              <div class="wb-side-head"><strong>首页倒计时</strong></div>
-              <label class="wb-field">名称<input id="cd-name" placeholder="如：元旦" /></label>
-              <label class="wb-field">日期<input id="cd-date" type="date" /></label>
-              <button id="cd-save" class="btn" type="button">保存倒计时</button>
-              <span id="cd-msg" class="wb-hint"></span>
+            <div class="wb-card" id="anno-card">
+              <div class="wb-side-head">
+                <strong>纪念日管理</strong>
+                <span id="anno-count" class="wb-hint"></span>
+              </div>
+              <p class="wb-hint wb-cat-note">首页三格中第 2、3 格展示这里「展示中」的前两条；法定假日占第 1 格，由代码写死、不在这里设置。可添加任意多条，随时编辑、开关或删除。天数按北京时间（UTC+8）计算。</p>
+              <button id="anno-add-btn" class="wb-cat-add" type="button">＋ 添加纪念日</button>
+              <ul id="anno-list" class="wb-list"></ul>
+              <div id="anno-add-box" class="wb-anno-form" hidden>
+                <label class="wb-field">名称<input id="anno-f-name" placeholder="如：开博纪念" /></label>
+                <label class="wb-field">日期<input id="anno-f-date" type="date" /></label>
+                <label class="wb-field">类型
+                  <select id="anno-f-kind">
+                    <option value="since">已过天数（从该日期起累计）</option>
+                    <option value="countdown">倒计时（距该日期还有）</option>
+                    <option value="yearly">每年重复（生日等，只取月日）</option>
+                  </select>
+                </label>
+                <label class="wb-an-toggle wb-anno-visible">
+                  <input id="anno-f-visible" type="checkbox" checked />
+                  <span class="wb-an-track"><span class="wb-an-thumb"></span></span>
+                  <span class="wb-an-label">在首页三格中展示</span>
+                </label>
+                <div class="wb-anno-actions">
+                  <button id="anno-save" class="btn" type="button">保存</button>
+                  <button id="anno-cancel" class="wb-cat-act" type="button">取消</button>
+                  <span id="anno-msg" class="wb-hint" role="status" aria-live="polite"></span>
+                </div>
+              </div>
             </div>
 
             <div class="wb-card" id="ex-card">
@@ -449,7 +472,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
     const { data } = await supabase.auth.getUser();
     $('wb-user').textContent = data?.user?.email || '';
     await loadList();
-    loadCountdown();
+    loadAnniversaries();
     loadExcerptSettings();
     loadComments();
   }
@@ -466,35 +489,145 @@ Astro.response.headers.set('Cache-Control', 'no-store');
     if (name === 'comments') loadComments();
     if (name === 'files') loadMedia();
     if (name === 'categories') loadCatManage();
-    if (name === 'misc') { loadCountdown(); loadExcerptSettings(); loadAnalytics(); loadAvatar(); }
+    if (name === 'misc') { loadAnniversaries(); loadExcerptSettings(); loadAnalytics(); loadAvatar(); }
   }
 
-  // ---------- 首页倒计时（存于 site_settings） ----------
-  async function loadCountdown() {
+  // ---------- 纪念日管理（存 site_settings，键 anniversaries） ----------
+  // 结构 { items: [{ id, name, date, kind, visible }] }，兼容直接存数组。
+  // 前台 getAnniversaries 每请求现读、只取 visible 的前两条；这里保留全部供管理。
+  // 未配置时回退两条默认：2020/12/23 与 2025/11/28；一旦保存过（包括清空）以保存值为准。
+  const ANNO_KIND_LABEL = { since: '已过天数', countdown: '倒计时', yearly: '每年重复' };
+  let annoItems = [];
+  let annoEditingId = '';
+
+  function annoDefaults() {
+    return [
+      { id: 'default-1', name: '2020.12.23', date: '2020-12-23', kind: 'since', visible: true },
+      { id: 'default-2', name: '2025.11.28', date: '2025-11-28', kind: 'since', visible: true },
+    ];
+  }
+
+  function normalizeAnno(v) {
+    const list = v && typeof v === 'object' && Array.isArray(v.items) ? v.items : Array.isArray(v) ? v : null;
+    if (!list) return annoDefaults();
+    return list
+      .filter((it) => it && typeof it === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(it.date || '').trim()))
+      .map((it, i) => ({
+        id: String(it.id || `item-${i + 1}`),
+        name: String(it.name || '').trim(),
+        date: String(it.date).trim(),
+        kind: ['since', 'countdown', 'yearly'].includes(it.kind) ? it.kind : 'since',
+        visible: it.visible === true,
+      }));
+  }
+
+  async function loadAnniversaries() {
+    let v = null;
     try {
       const { data, error } = await supabase
-        .from('site_settings').select('value').eq('key', 'countdown').maybeSingle();
-      if (!error && data?.value) {
-        $('cd-name').value = data.value.name || data.value.label || '';
-        const t = (data.value.target || '').slice(0, 10);
-        if (t) $('cd-date').value = t;
-      }
+        .from('site_settings').select('value').eq('key', 'anniversaries').maybeSingle();
+      if (!error) v = data?.value || null;
     } catch {}
+    annoItems = normalizeAnno(v);
+    closeAnnoForm();
   }
 
-  async function saveCountdown() {
-    const name = $('cd-name').value.trim();
-    const date = $('cd-date').value;
-    const msg = $('cd-msg');
-    if (!name || !date) { msg.textContent = '请填写名称和日期'; msg.dataset.kind = 'err'; return; }
+  function renderAnniversaries() {
+    const ul = $('anno-list');
+    if (!ul) return;
+    const visibleCount = annoItems.filter((x) => x.visible).length;
+    $('anno-count').textContent = `共 ${annoItems.length} 条 · 展示 ${Math.min(visibleCount, 2)} 条`;
+    ul.innerHTML = '';
+    if (!annoItems.length) {
+      ul.innerHTML = '<li class="wb-empty">还没有纪念日，点上方按钮添加</li>';
+      return;
+    }
+    annoItems.forEach((a) => {
+      const li = document.createElement('li');
+      li.className = 'wb-cat-item' + (a.id === annoEditingId ? ' is-open' : '');
+
+      const row = document.createElement('div');
+      row.className = 'wb-cat-row';
+      const name = document.createElement('strong');
+      name.textContent = a.name || a.date.replace(/-/g, '.');
+      const flag = document.createElement('span');
+      flag.className = 'wb-badge ' + (a.visible ? 'is-live' : 'is-draft');
+      flag.textContent = a.visible ? '展示' : '隐藏';
+      const kind = document.createElement('span');
+      kind.className = 'wb-date';
+      kind.textContent = ANNO_KIND_LABEL[a.kind] || '已过天数';
+      const date = document.createElement('span');
+      date.className = 'wb-date';
+      date.textContent = a.date;
+      row.append(name, flag, kind, date);
+
+      const acts = document.createElement('div');
+      acts.className = 'wb-cat-acts';
+      const edit = document.createElement('button');
+      edit.type = 'button';
+      edit.className = 'wb-cat-act';
+      edit.textContent = '编辑';
+      edit.onclick = () => openAnnoForm(a);
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'wb-cat-act wb-cat-del';
+      del.textContent = '删除';
+      del.onclick = async () => {
+        if (!confirm(`删除纪念日「${a.name || a.date}」？此操作不可恢复。`)) return;
+        annoItems = annoItems.filter((x) => x.id !== a.id);
+        await persistAnniversaries();
+      };
+      acts.append(edit, del);
+      li.append(row, acts);
+      ul.append(li);
+    });
+  }
+
+  function openAnnoForm(a) {
+    annoEditingId = a ? a.id : '';
+    $('anno-f-name').value = a ? a.name : '';
+    $('anno-f-date').value = a ? a.date : '';
+    $('anno-f-kind').value = a ? a.kind : 'since';
+    $('anno-f-visible').checked = a ? a.visible === true : true;
+    $('anno-msg').textContent = '';
+    $('anno-add-box').hidden = false;
+    renderAnniversaries();
+    $('anno-f-name').focus();
+  }
+
+  function closeAnnoForm() {
+    annoEditingId = '';
+    const box = $('anno-add-box');
+    if (box) box.hidden = true;
+    renderAnniversaries();
+  }
+
+  async function persistAnniversaries(msgEl) {
+    const msg = msgEl || $('anno-msg');
     msg.textContent = '保存中…'; msg.dataset.kind = '';
-    // 固定锚定北京时间（UTC+8）：date 来自 <input type="date">，值为 YYYY-MM-DD
-    const target = date + 'T00:00:00+08:00';
-    const { error } = await supabase
-      .from('site_settings')
-      .upsert({ key: 'countdown', value: { name, target }, updated_at: new Date().toISOString() });
-    if (error) { msg.textContent = '保存失败：' + error.message; msg.dataset.kind = 'err'; }
-    else { msg.textContent = '已保存 ✓ 首页刷新即生效'; msg.dataset.kind = 'ok'; }
+    const { error } = await supabase.from('site_settings').upsert({
+      key: 'anniversaries',
+      value: { items: annoItems },
+      updated_at: new Date().toISOString(),
+    });
+    if (error) { msg.textContent = '保存失败：' + error.message; msg.dataset.kind = 'err'; return false; }
+    msg.textContent = '已保存 ✓ 前台刷新即生效'; msg.dataset.kind = 'ok';
+    renderAnniversaries();
+    return true;
+  }
+
+  async function saveAnniversary() {
+    const name = $('anno-f-name').value.trim();
+    const date = $('anno-f-date').value;
+    const kind = $('anno-f-kind').value;
+    const visible = $('anno-f-visible').checked;
+    const msg = $('anno-msg');
+    if (!date) { msg.textContent = '请选择日期'; msg.dataset.kind = 'err'; return; }
+    const item = { id: annoEditingId || ('anno-' + Date.now()), name, date, kind, visible };
+    if (annoEditingId) annoItems = annoItems.map((x) => (x.id === annoEditingId ? item : x));
+    else annoItems.push(item);
+    const ok = await persistAnniversaries(msg);
+    if (ok) closeAnnoForm();
   }
 
   // ---------- 摘要自动生成设置（存 site_settings，键 excerpt_settings） ----------
@@ -813,7 +946,7 @@ Astro.response.headers.set('Cache-Control', 'no-store');
   }
 
   async function readAvatarSetting() {
-    // 与 loadCountdown 同款读法，直接走浏览器端的 supabase 客户端（始终实时，无快照缓存）
+    // 与 loadAnniversaries 同款读法，直接走浏览器端的 supabase 客户端（始终实时，无快照缓存）
     try {
       const { data, error } = await supabase
         .from('site_settings').select('value').eq('key', 'avatar').maybeSingle();
@@ -3318,7 +3451,9 @@ Astro.response.headers.set('Cache-Control', 'no-store');
     $('new-article-btn').onclick = () => openEditor();
     // 关闭弹窗只能点右上角 ✕：防止误触空白处/Esc 导致未保存内容被关掉
     $('editor-close').onclick = closeEditor;
-    $('cd-save').onclick = saveCountdown;
+    $('anno-add-btn').onclick = () => openAnnoForm(null);
+    $('anno-save').onclick = saveAnniversary;
+    $('anno-cancel').onclick = closeAnnoForm;
     $('ex-save').onclick = saveExcerptSettings;
     $('analytics-save').onclick = saveAnalytics;
     $('ai-excerpt-btn').onclick = () => aiGenerateExcerpt();

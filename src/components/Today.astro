@@ -1,0 +1,44 @@
+---
+// 当前日期组件（纸张编辑部 · front-date）：北京时间（UTC+8）当日公历 + 星期 + 农历 + 节气 + 干支。
+// 若当天正处于法定假期，显示「第 N 天 / 共 N 天」——按需求放在日期组件里，不挤进下方三格。
+import { Solar } from 'lunar-javascript';
+import { beijingToday } from '../lib/holidays.js';
+import { useTranslations } from '../i18n/ui.js';
+
+const { lang = 'zh', holiday = null } = Astro.props;
+const t = useTranslations(lang);
+
+const today = beijingToday();
+const [year, month, day] = today.split('-').map(Number);
+
+const solar = Solar.fromYmd(year, month, day);
+const lunar = solar.getLunar();
+
+const lunarDay = `${lunar.getMonthInChinese()}月${lunar.getDayInChinese()}`;      // 冬月初五
+const ganzhi = `${lunar.getYearInGanZhi()}年 ${lunar.getMonthInGanZhi()}月 ${lunar.getDayInGanZhi()}日`;
+const jieqi = lunar.getJieQi() || '';
+
+// 公历行：中文「2026 / 12　星期日」，英文走 Intl（锁 Asia/Shanghai，避免服务端跨日）
+const dateYm = lang === 'en'
+  ? new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'short', weekday: 'long' }).format(new Date())
+  : `${year} / ${String(month).padStart(2, '0')}　星期${solar.getWeekInChinese()}`;
+
+const lunarMain = lang === 'en' ? `Lunar ${lunarDay}` : `农历${lunarDay}`;
+const lunarSub = `${ganzhi}${jieqi ? ` · ${jieqi}` : ''}`;
+
+const inHoliday = holiday && (holiday.status === 'today' || holiday.status === 'ongoing');
+const holidayTag = (() => {
+  if (!holiday) return '';
+  if (holiday.status === 'upcoming') {
+    return lang === 'en'
+      ? `${holiday.days} days to ${holiday.name} holiday`
+      : `距${holiday.name}假期还有 ${holiday.days} 天`;
+  }
+  return t('today.holiday', { name: holiday.name, index: holiday.index, total: holiday.total });
+})();
+---
+
+<div class="date-day">{day}</div>
+<div class="date-ym">{dateYm}</div>
+<div class="date-lunar">{lunarMain}<br><span>{lunarSub}</span></div>
+{holidayTag && <span class="holiday-tag">{holidayTag}</span>}

@@ -27,6 +27,11 @@ function staticFallback(lang) {
   return { text: pool[day % pool.length] || pool[0] || '', source: '' };
 }
 
+// 仅取本地静态寄语，不外呼第三方——首页等需要稳定首屏速度的场景用。
+export function getStaticQuote(lang = 'zh') {
+  return staticFallback(lang);
+}
+
 export async function getDailyQuote(lang = 'zh') {
   const now = Date.now();
   const age = now - cache.at;

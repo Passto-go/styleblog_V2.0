@@ -1,57 +1,114 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PostCard from '../PostCard.astro';
-import ProfileCard from '../ProfileCard.astro';
-import TodayQuote from '../TodayQuote.astro';
-import Countdown from '../Countdown.astro';
-import { getPosts, getCategories, toCategoryMap, getAvatar } from '../../lib/posts.js';
+import Today from '../Today.astro';
+import DayCells from '../DayCells.astro';
+import { getPosts, getCategories, getAnniversaries, toCategoryMap, getAvatar } from '../../lib/posts.js';
+import { nextHoliday } from '../../lib/holidays.js';
+import { getStaticQuote } from '../../lib/quotes.js';
+import { site, pickI18n } from '../../data/site.js';
 import { useTranslations, localizePath } from '../../i18n/ui.js';
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-// 【性能】三个查询互不依赖，并行发出。
-// 原先三条 await 串行，每次 Supabase 往返 270～370ms（还有实例抖动），
-// 串行累加后首页 TTFB 实测 2.0～4.4s。并行后取最慢一条即可。
-// avatar：后台设置优先，未配置回退源码里的 /avatar.png
-const [posts, cats, avatar] = await Promise.all([
+
+// 四个查询互不依赖，并行发出，避免 SSR 逐条等待 Supabase 往返。
+const [posts, cats, anniversaries, avatar] = await Promise.all([
   getPosts(lang),
   getCategories(lang),
+  getAnniversaries(),
   getAvatar(),
 ]);
 const catMap = toCategoryMap(cats);
-// 首页只展示最近 3 篇；头像卡「文章数」仍用全量 posts.length，两者互不影响。
+
 const HOME_POST_LIMIT = 3;
 const displayPosts = posts.slice(0, HOME_POST_LIMIT);
+const holiday = nextHoliday();
+
+const authorName = pickI18n(site.author, lang);
+const siteName = pickI18n(site.name, lang);
+const tagline = pickI18n(site.tagline, lang);
+const avatarFallback = pickI18n(site.avatarFallback, lang);
+const socials = site.socials.filter((s) => s.url);
+const quote = getStaticQuote(lang);
+
+// 栏目folio与序号：中文用大写数字（壹贰叁），英文用两位编号
+const folioWords = lang === 'en' ? 'Life · Reading · Running · Notes' : '生活 · 阅读 · 长跑 · 观察';
+const yearNow = new Date().getFullYear();
+const CN_NUM = ['壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾'];
+const entryNo = (i) => lang === 'en' ? String(i + 1).padStart(2, '0') : (CN_NUM[i] || String(i + 1));
+
+// 分类名（当前语言，注册表反查）
+const catOf = (p) => (catMap.get(p.categorySlug)?.name) || p.category || '';
 ---
-<Base lang={lang} title={t('home.hero.title')} description={t('site.tagline')}>
-  <div class="home">
-    <aside class="sidebar">
-      <ProfileCard lang={lang} postsCount={posts.length} catsCount={cats.length} avatar={avatar} />
-      <TodayQuote lang={lang} />
-      <Countdown lang={lang} />
-    </aside>
-    <section class="content">
-      <header class="section-head">
-        <div class="section-heading-row">
-          <h2 class="section-title">{t('home.latest')}</h2>
-          <span class="section-eyebrow">JOURNAL &middot; 随笔</span>
-        </div>
-        <span class="section-rule" aria-hidden="true"></span>
-      </header>
-      {displayPosts.length === 0 ? (
-        <p class="empty">{t('home.empty')}</p>
-      ) : (
-        <>
-          <div class="post-list">
-            {displayPosts.map((p) => <PostCard post={p} lang={lang} categories={catMap} />)}
-          </div>
-          {posts.length > HOME_POST_LIMIT && (
-            <a class="view-all" href={localizePath('/archive/', lang)}>
-              {t('home.viewAll')} <span aria-hidden="true">→</span>
-            </a>
-          )}
-        </>
-      )}
-    </section>
+<Base
+  lang={lang}
+  title={t('home.hero.title')}
+  description={t('site.tagline')}
+  bodyClass="paper-redesign"
+>
+  <div class="folio">
+    <span class="no">№ 01</span>
+    <span class="dash" aria-hidden="true"></span>
+    <span>{folioWords}</span>
+    <span class="rule" aria-hidden="true"></span>
+    <span>{yearNow}</span>
   </div>
+
+  <section class="front" aria-label="今日与作者">
+    <div class="front-date">
+      <Today lang={lang} holiday={holiday} />
+    </div>
+    <div class="front-who">
+      <div class="who-avatar">
+        <span class="who-fallback">{avatarFallback}</span>
+        {avatar && <img src={avatar} alt={authorName} onerror="this.remove()" />}
+      </div>
+      <div class="who-name">{authorName}</div>
+      <div class="who-role">{t('profile.role')}</div>
+      <div class="who-line">{tagline}</div>
+      <div class="who-social">
+        {socials.map((s) => (
+          <a href={s.url} target={s.url.startsWith('http') ? '_blank' : undefined} rel="noopener">{s.icon.toUpperCase()}</a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <DayCells lang={lang} holiday={holiday} anniversaries={anniversaries} />
+
+  {quote.text && (
+    <div class="epigraph">
+      <span class="q" aria-hidden="true">“</span>
+      <p>{quote.text}</p>
+    </div>
+  )}
+
+  <div class="col-head">
+    <span class="col-no">01</span>
+    <span class="col-title">{t('home.latest')}</span>
+    <span class="col-en">{lang === 'en' ? 'Journal · Latest' : '随笔 · 近作'}</span>
+  </div>
+
+  {displayPosts.length === 0 ? (
+    <p class="empty">{t('home.empty')}</p>
+  ) : (
+    <>
+      {displayPosts.map((p, i) => (
+        <article class="entry">
+          <div class="entry-no">{entryNo(i)}</div>
+          <div class="entry-body">
+            <h3><a href={localizePath(`/posts/${p.slug}/`, lang)}>{p.title}</a></h3>
+            {p.excerpt && <p>{p.excerpt}</p>}
+          </div>
+          <div class="entry-meta">
+            {catOf(p) && <span class="cat">{catOf(p)}</span>}
+            <time datetime={p.published_at}>{new Date(p.published_at).toLocaleDateString(lang === 'en' ? 'en-US' : 'zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '.')}</time>
+          </div>
+        </article>
+      ))}
+      {posts.length > HOME_POST_LIMIT && (
+        <a class="more-link" href={localizePath('/archive/', lang)}>{t('home.viewAll')} <span aria-hidden="true">→</span></a>
+      )}
+    </>
+  )}
 </Base>

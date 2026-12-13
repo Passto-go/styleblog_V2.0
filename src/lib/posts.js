@@ -315,6 +315,33 @@ export async function getSetting(key, opts = {}) {
   }
 }
 
+// 纪念日配置（后台「其他功能 → 纪念日管理」写入 site_settings，键 anniversaries）。
+// 值形如 { items: [{ id, name, date, kind, visible }] }，兼容直接存数组的老形态。
+// 默认两条按站点约定：2020/12/23 与 2025/11/28；后台一旦保存过（包括清空），一律以保存值为准。
+// 这里只做归一化、不截断：后台列表要能看到全部；「最多展示两条」由前台组件负责。
+const DEFAULT_ANNIVERSARIES = [
+  { id: 'default-1', name: '2020.12.23', date: '2020-12-23', kind: 'since', visible: true },
+  { id: 'default-2', name: '2025.11.28', date: '2025-11-28', kind: 'since', visible: true },
+];
+
+export async function getAnniversaries(opts = {}) {
+  const v = await getSetting('anniversaries', opts);
+  const list =
+    v && typeof v === 'object' && Array.isArray(v.items) ? v.items
+    : Array.isArray(v) ? v
+    : null;
+  if (!list) return DEFAULT_ANNIVERSARIES.map((x) => ({ ...x }));
+  return list
+    .filter((it) => it && typeof it === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(String(it.date || '').trim()))
+    .map((it, i) => ({
+      id: String(it.id || `item-${i + 1}`),
+      name: String(it.name || '').trim(),
+      date: String(it.date).trim(),
+      kind: ['since', 'countdown', 'yearly'].includes(it.kind) ? it.kind : 'since',
+      visible: it.visible === true,
+    }));
+}
+
 // 第三方统计分析配置（后台「其他功能 → 第三方统计」写入 site_settings，键 analytics）。
 // 归一化后返回 { ga:{enabled,id}, clarity:{enabled,id} }，保证 ConsentBanner 与
 // 隐私/许可页用同一份真相，避免「开关已关、说明却还描述 GA」这类不一致（合规隐患）。
